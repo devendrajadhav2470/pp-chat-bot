@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-from core.config import INPUT_EXAMPLE
 from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from loguru import logger
@@ -42,7 +41,7 @@ async def generate(data_input: str):
         with SessionLocal() as db:
             db.add(
                 RequestLog(
-                    request=json.dumps(data_input.model_dump()),
+                    request=data_input,
                     response=json.dumps(response.model_dump()),
                 )
             )
