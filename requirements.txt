@@ -1,2 +1,5 @@
 loguru
 sqlalchemy
+langchain
+openai
+langchain-openai
