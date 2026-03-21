@@ -4,10 +4,9 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from api.routes import predictor
-from db import Base
-from models.log import RequestLog
-from models.prediction import MachineLearningDataInput
+from app.api.routes import generator
+from app.db import Base
+from app.models.log import RequestLog
 
 
 @pytest.fixture
@@ -18,26 +17,20 @@ def anyio_backend():
 async def test_predict_logs_request_response(monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     TestingSessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+    # RequestLog uses a different Base when app runs with PYTHONPATH=app; create its table explicitly
     Base.metadata.create_all(bind=engine)
-    monkeypatch.setattr(predictor, "SessionLocal", TestingSessionLocal)
-    monkeypatch.setattr(predictor, "get_prediction", lambda data: [1])
+    monkeypatch.setattr(generator, "SessionLocal", TestingSessionLocal)
+    monkeypatch.setattr(generator, "get_llm_response", lambda data: '2')
 
-    payload = {
-        "feature1": 1.0,
-        "feature2": 2.0,
-        "feature3": 3.0,
-        "feature4": 4.0,
-        "feature5": 5.0,
-    }
-    data = MachineLearningDataInput(**payload)
-
-    response = await predictor.predict(data)
-    assert response.prediction == 1.0
+    data = "What is 1 + 1 ?. Only output the numerical answer."
+    # print(RequestLog.metadata.tables.keys())
+    response = await generator.generate(data)
+    assert response.response == '2'
 
     db = TestingSessionLocal()
     logs = db.query(RequestLog).all()
     assert len(logs) == 1
     log = logs[0]
-    assert json.loads(log.request) == data.model_dump()
+    assert log.request == data
     assert json.loads(log.response) == response.model_dump()
     db.close()

@@ -3,3 +3,4 @@ sqlalchemy
 langchain
 openai
 langchain-openai
+pytest
