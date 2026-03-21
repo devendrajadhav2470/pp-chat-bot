@@ -18,7 +18,7 @@ all: clean test install run deploy down
 venv:
 	uv venv .venv
 
-test: install
+test:
 	uv run pytest tests -vv --show-capture=all
 
 install: generate_dot_env
