@@ -7,13 +7,6 @@ ifeq ($(TIMEOUT),)
 TIMEOUT := 60
 endif
 
-ifeq ($(MODEL_PATH),)
-MODEL_PATH := ./ml/model/
-endif
-
-ifeq ($(MODEL_NAME),)
-MODEL_NAME := model.pkl
-endif
 
 # Target section and Global definitions
 # -----------------------------------------------------------------------------
@@ -21,6 +14,9 @@ endif
 
 all: clean test install run deploy down
 
+name: Install uv
+  run: pip install uv
+  
 venv:
 	uv venv .venv
 
