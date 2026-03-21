@@ -14,8 +14,6 @@ endif
 
 all: clean test install run deploy down
 
-name: Install uv
-  run: pip install uv
   
 venv:
 	uv venv .venv
@@ -23,8 +21,9 @@ venv:
 test: install
 	uv run pytest tests -vv --show-capture=all
 
-install: generate_dot_env venv
+install: generate_dot_env
 	pip install uv --break-system-packages
+	uv venv .venv
 	uv pip install -e ".[dev]"
 
 run: venv
